@@ -30,14 +30,18 @@ export const ask_ai = async ({ userId, userPrompt }: ask_ai_parms) => {
       title: projectData.project.main_goal,
       description: projectData.project.summary,
     });
-    await saveGeneratedRoadmap({
-     projectId: project.id ,
-     tasks: projectData.project.tasks
-     })
-     await SaveEmbedNote({
-      projectId: project.id ,
-      note: projectData.note
-     }) 
+    // ⚡ Bolt Performance Optimization: Execute independent operations in parallel
+    // Running these concurrently reduces total latency
+    await Promise.all([
+      saveGeneratedRoadmap({
+        projectId: project.id,
+        tasks: projectData.project.tasks,
+      }),
+      SaveEmbedNote({
+        projectId: project.id,
+        note: projectData.note,
+      })
+    ]);
     return {
       data: project,
       statusCode: response.status,
