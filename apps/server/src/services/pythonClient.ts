@@ -30,14 +30,18 @@ export const ask_ai = async ({ userId, userPrompt }: ask_ai_parms) => {
       title: projectData.project.main_goal,
       description: projectData.project.summary,
     });
-    await saveGeneratedRoadmap({
-     projectId: project.id ,
-     tasks: projectData.project.tasks
-     })
-     await SaveEmbedNote({
-      projectId: project.id ,
-      note: projectData.note
-     }) 
+    // ⚡ Bolt: Use Promise.all to run independent async operations concurrently
+    // saving roadmap and embed notes don't depend on each other.
+    await Promise.all([
+      saveGeneratedRoadmap({
+        projectId: project.id,
+        tasks: projectData.project.tasks
+      }),
+      SaveEmbedNote({
+        projectId: project.id,
+        note: projectData.note
+      })
+    ]);
     return {
       data: project,
       statusCode: response.status,
