@@ -42,8 +42,11 @@ const validateJWT = (req: extendRequest, res: Response, next: NextFunction) => {
       const payloadUser = payload as { id: string };
 
       try {
+        // ⚡ Bolt: Select only the required id field to reduce DB payload and memory usage
+        // Impact: Minimizes database read cost for every authenticated request
         const user = await prisma.user.findUnique({
           where: { id: payloadUser.id },
+          select: { id: true },
         });
 
         if (!user) {

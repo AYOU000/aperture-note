@@ -30,14 +30,18 @@ export const ask_ai = async ({ userId, userPrompt }: ask_ai_parms) => {
       title: projectData.project.main_goal,
       description: projectData.project.summary,
     });
-    await saveGeneratedRoadmap({
-     projectId: project.id ,
-     tasks: projectData.project.tasks
-     })
-     await SaveEmbedNote({
-      projectId: project.id ,
-      note: projectData.note
-     }) 
+    // ⚡ Bolt: Run independent I/O operations (DB insert and External Embedding API) concurrently
+    // Impact: Reduces the total latency of /ai/generate by parallelizing operations
+    await Promise.all([
+      saveGeneratedRoadmap({
+        projectId: project.id,
+        tasks: projectData.project.tasks,
+      }),
+      SaveEmbedNote({
+        projectId: project.id,
+        note: projectData.note,
+      }),
+    ]);
     return {
       data: project,
       statusCode: response.status,
