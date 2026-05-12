@@ -8,7 +8,6 @@ interface creatProjectparms {
   title: string;
   description: string;
 }
-
 export const creatProject = async ({ userId, title, description }: creatProjectparms) => {
   try {
     const newProject = await prisma.project.create({
@@ -82,4 +81,48 @@ export const SaveEmbedNote = async ({projectId,note}:embednotePrams) =>
     throw error;
   }
 
+}
+interface CheckProjectExistsParams
+{
+  userId:string
+}
+
+export const CheckProjectExists = async ({ userId }: CheckProjectExistsParams): Promise<boolean> => {
+  const count = await prisma.project.count({
+    where: {
+      userId,
+    },
+  });
+
+  return count > 0;
+};
+interface findUserProjectprams
+{
+  userId: string
+}
+export const findUserProject = async ({userId}:findUserProjectprams) =>
+{ 
+   return await prisma.project.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+    });
+} 
+interface findProjectforUserPrams
+{
+    userId: string
+    id: string
+}
+export const findProjectforUser = async ({userId,id}:findProjectforUserPrams) =>
+{
+  return prisma.project.findFirst({
+      where: { id, userId },
+      include: {
+        tasks: {
+          orderBy: { order: "asc" },
+        },
+        notes: {
+          orderBy: { createdAt: "desc" },
+        },
+      },
+    });
 }

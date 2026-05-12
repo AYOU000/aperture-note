@@ -4,6 +4,10 @@ from openai import AsyncOpenAI
 from fastapi import HTTPException
 from app.core.prompts import SYSTEM_INSTRUCTIONS
 from app.schemas.pydantic_models import ProjectResponse
+from app.core.similar_logic import find_similar_notes
+import logging
+import traceback
+import openai
 
 client = AsyncOpenAI(
     api_key=os.getenv("GROQ_API_KEY"),
@@ -13,6 +17,7 @@ MODEL_ID = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
 
 async def get_project_tasks(userid: str, prompt: str):
     try:
+        result = await find_similar_notes(userid,prompt)
         response = await client.chat.completions.create(
             model=MODEL_ID,
             messages=[
@@ -31,11 +36,16 @@ async def get_project_tasks(userid: str, prompt: str):
         raw_data = json.loads(content)
         validated_data = ProjectResponse(**raw_data)
         return validated_data.model_dump()
-
+ 
     except json.JSONDecodeError as e:
-        print(f"JSON Parse Error: {e}")
+        logging.error(f"JSON Parse Error: {e}")
         raise HTTPException(status_code=500, detail=f"AI returned invalid JSON: {str(e)}")
-
+    except openai.OpenAIError as e:
+        logging.error(f"Groq API Error: {e}")
+        raise HTTPException(status_code=500, detail=f"AI Agent API Error: {str(e)}")
+    except ValueError as e:
+        logging.error(f"Value Error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
     except Exception as e:
-        print(f"Groq Error: {e}")
-        raise HTTPException(status_code=500, detail=f"AI Agent Error: {str(e)}")
+        logging.error(f"Unexpected error in get_project_tasks: {traceback.format_exc()}")
+        raise HTTPException(status_code=500, detail=f"AI Agent Internal Error: {str(e)}")

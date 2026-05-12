@@ -19,10 +19,12 @@ export const ask_ai = async ({ userId, userPrompt }: ask_ai_parms) => {
   if (!userId || !userPrompt.trim()) {
     return { data: { message: "Please enter your goal" }, statusCode: 400 };
   }
+  const hasProject = await checkUserHasProjects({ userId });
   try {
     const response = await api.post("/ai/generate", {
       userid: userId,
       prompt: userPrompt,
+      skip_similarity: hasProject,
     });
     const projectData = response.data;
     const project = await creatProject({
@@ -30,14 +32,16 @@ export const ask_ai = async ({ userId, userPrompt }: ask_ai_parms) => {
       title: projectData.project.main_goal,
       description: projectData.project.summary,
     });
-    await saveGeneratedRoadmap({
-     projectId: project.id ,
-     tasks: projectData.project.tasks
-     })
-     await SaveEmbedNote({
-      projectId: project.id ,
-      note: projectData.note
-     }) 
+    await Promise.all([
+      saveGeneratedRoadmap({
+        projectId: project.id,
+        tasks: projectData.project.tasks,
+      }),
+      SaveEmbedNote({
+        projectId: project.id,
+        note: projectData.note,
+      })
+    ]);
     return {
       data: project,
       statusCode: response.status,
@@ -52,3 +56,7 @@ export const ask_ai = async ({ userId, userPrompt }: ask_ai_parms) => {
     };
   }
 };
+function checkUserHasProjects(arg0: { userId: string; }) {
+  throw new Error("Function not implemented.");
+}
+

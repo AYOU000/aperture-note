@@ -7,6 +7,7 @@ import { prisma } from "./lib/prisma";
 import cookieParser from "cookie-parser";
 import pythonControllers from "./controllers/pythonControllers";
 import { checkAgentStatus } from "./services/pythonClient";
+import projectController from "./controllers/projectController";
 dotenv.config();
 const app = express();
 
@@ -41,6 +42,8 @@ app.get("/health", (req, res) => {
 
 app.use("/auth", authController);
 app.use("/genrate", pythonControllers);
+app.use("/projects", projectController);
+
 
 app.use(
   (
@@ -49,13 +52,12 @@ app.use(
     res: express.Response,
     next: express.NextFunction,
   ) => {
-    console.error("❌ Error caught by Orchestrator:", err.message);
+    console.error("❌ Error caught by Orchestrator:", err);
 
     const status = err.status || 500;
     res.status(status).json({
       success: false,
       message: err.message || "Internal Server Error",
-      stack: process.env.NODE_ENV === "development" ? err.stack : undefined,
     });
   },
 );

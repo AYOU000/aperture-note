@@ -2,7 +2,15 @@ import express from "express";
 import { authLimiter } from "../middleware/rateLimit";
 import { validate } from "../middleware/validate";
 import { LoginSchema, RegisterSchema } from "../schemas/authSchema";
-import { login, logoutUser, refreshAccessToken, Register } from "../services/authService";
+import {
+  getUserinfo,
+  login,
+  logoutUser,
+  refreshAccessToken,
+  Register,
+} from "../services/authService";
+import validateJWT from "@/middleware/validationJWT";
+import { extendRequest } from "@/types/extendRequest";
 
 const router = express.Router();
 
@@ -73,6 +81,20 @@ router.post("/logout", async (request, response) => {
     return response.status(500).json({ error: "Internal server error" });
   }
 });
+router.get("/me", validateJWT, async (req: extendRequest, res) => {
+  try {
+    const userId = req.user;
+    const user = await getUserinfo({ userId });
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    return res.status(200).json(user);
+  } catch (error) {
+    console.error("Error fetching user profile:", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
 router.post("/refresh", async (req, res) => {
   const refreshToken = req.cookies.refreshToken;
 
@@ -82,12 +104,14 @@ router.post("/refresh", async (req, res) => {
 
   try {
     const { accessToken } = await refreshAccessToken(refreshToken);
-    
+
     return res.status(200).json({ accessToken });
   } catch (error: any) {
-    console.error("Refresh error:", error.message);    
+    console.error("Refresh error:", error.message);
     res.clearCookie("refreshToken", { path: "/auth" });
-    return res.status(401).json({ error: "Session expired. Please log in again." });
+    return res
+      .status(401)
+      .json({ error: "Session expired. Please log in again." });
   }
 });
 export default router;

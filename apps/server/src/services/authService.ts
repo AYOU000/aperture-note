@@ -95,7 +95,11 @@ export const login = async ({ email, password }: loginPrams) => {
   return { data: "Incorrect email or password", statusCode: 401 };
 };
 
-export const logoutUser = async (token: string) => {
+interface logoutUserParms
+{
+  token: string
+}
+export const logoutUser = async ({token}:logoutUserParms) => {
 
   await prisma.refreshToken.updateMany({
     where: { 
@@ -132,3 +136,19 @@ export const refreshAccessToken = async (tokenString: string) => {
   
   return { accessToken };
 };
+
+interface GetUserinfoParams 
+{
+ userId: string
+}
+export const getUserinfo = async ({userId}:GetUserinfoParams )=>
+{
+  if(!userId)
+  {
+   throw new Error("userId is required");
+  }
+ return  await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, email: true, name: true, createdAt: true },
+    });
+}
