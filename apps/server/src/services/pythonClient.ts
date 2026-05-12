@@ -1,3 +1,4 @@
+import { prisma } from "../lib/prisma";
 import { api } from "../utils/apiCall";
 import { creatProject, SaveEmbedNote, saveGeneratedRoadmap } from "./projectServices";
 
@@ -56,7 +57,9 @@ export const ask_ai = async ({ userId, userPrompt }: ask_ai_parms) => {
     };
   }
 };
-function checkUserHasProjects(arg0: { userId: string; }) {
-  throw new Error("Function not implemented.");
+export const  checkUserHasProjects = async({ userId }: { userId: string }): Promise<boolean> =>{
+  const count = await prisma.project.count({
+    where: { userId },
+  });
+  return count === 0; 
 }
-

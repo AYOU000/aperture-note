@@ -44,6 +44,7 @@ const validateJWT = (req: extendRequest, res: Response, next: NextFunction) => {
       try {
         const user = await prisma.user.findUnique({
           where: { id: payloadUser.id },
+           select: { id: true },
         });
 
         if (!user) {

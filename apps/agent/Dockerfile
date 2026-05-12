@@ -1,14 +1,12 @@
 FROM python:3.11-slim
 WORKDIR /app
 
-# Install dependencies
-COPY requirements.txt .
+RUN apt-get update && apt-get install -y libssl-dev libatomic1 && rm -rf /var/lib/apt/lists/*
+
+COPY apps/agent/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the code
-COPY . .
+COPY apps/agent/ .
 
 EXPOSE 8000
-
-# Run the app
 CMD ["python", "main.py"]

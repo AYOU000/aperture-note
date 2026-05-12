@@ -8,6 +8,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.generation import router as generation_router
 from app.api.embed import router as handle_embedding
 from app.core import note_vector
+from app.core.similar_logic import db as prisma_db
+from app.api.test import router as test_router
+
 
 load_dotenv()
 
@@ -21,18 +24,19 @@ if not SERVER_URL:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    await prisma_db.connect()
+    app.state.http_client = httpx.AsyncClient(timeout=httpx.Timeout(60.0))
     yield
+    await prisma_db.disconnect()
     await app.state.http_client.aclose()
     await note_vector.client.aclose()
 
 
 app = FastAPI(lifespan=lifespan)
 
-app.state.http_client = httpx.AsyncClient(timeout=httpx.Timeout(60.0))
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[SERVER_URL],  
+    allow_origins=[SERVER_URL],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
@@ -40,6 +44,7 @@ app.add_middleware(
 
 app.include_router(generation_router, prefix="/ai", tags=["Agent Logic"])
 app.include_router(handle_embedding, prefix="/embed", tags=["Embedding Logic"])
+app.include_router(test_router, prefix="/test", tags=["Testing"])
 
 
 @app.get("/health")

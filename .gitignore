@@ -35,4 +35,8 @@ docker-volumes/
 # --- IDEs ---
 .vscode/
 .idea/
-*.swp
+*.swptest_venv/
+test_venv
+test_venv2/
+test_venv3/
+prisma/

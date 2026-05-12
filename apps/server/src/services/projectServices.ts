@@ -63,17 +63,17 @@ export const SaveEmbedNote = async ({projectId,note}:embednotePrams) =>
     });
     const embeddingVector = response.data.embedding;
     const newNote = await prisma.$queryRaw`
-      INSERT INTO "Note" ("id", "content", "projectId", "embedding","createdAt","updatedAt")
-      VALUES (
-        gen_random_uuid(), 
-        ${content}, 
-        ${projectId}, 
-        ${pgvector.toSql(embeddingVector)}::vector,
-        CURRENT_TIMESTAMP,                          
-        CURRENT_TIMESTAMP   
-      )
-      RETURNING *;
-    `;
+    INSERT INTO "Note" ("id", "content", "projectId", "embedding", "createdAt", "updatedAt")
+    VALUES (
+    gen_random_uuid(), 
+    ${content}, 
+    ${projectId}, 
+    ${pgvector.toSql(embeddingVector)}::vector,
+    CURRENT_TIMESTAMP,                          
+    CURRENT_TIMESTAMP   
+    )
+     RETURNING "id", "content", "projectId", "createdAt", "updatedAt";
+     `;
     return newNote;
     }
   catch (error) {

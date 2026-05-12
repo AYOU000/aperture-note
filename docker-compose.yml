@@ -10,12 +10,15 @@ services:
     ports:
       - "5432:5432"
     volumes:
+      - ./apps/server/prisma/schema.prisma:/app/schema.prisma
       - pgdata:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
 
   # The Brain (AI Agent)
   agent:
-    build: ./apps/agent
+    build:
+      context: .
+      dockerfile: apps/agent/Dockerfile
     ports:
       - "8000:8000"
     extra_hosts:
@@ -28,7 +31,10 @@ services:
     depends_on:
       - db
     volumes:
-      - ./apps/agent:/app  
+      - ./apps/agent:/app
+      - ./apps/server/prisma/schema.prisma:/app/schema.prisma
+    command: >
+      sh -c "prisma generate --schema=/app/schema.prisma && python main.py"
 
   # The Nervous System (Backend API)
   server:
@@ -44,6 +50,7 @@ services:
       - db
       - agent
     volumes:
+      - ./apps/server/prisma/schema.prisma:/app/schema.prisma
       - ./apps/server:/app
       - /app/node_modules
     command: >
@@ -51,18 +58,16 @@ services:
 
   # The Window (Prisma Studio Database Viewer)
   studio:
-    build: ./apps/server # Reuses the server build since it has Prisma installed
-    ports:
-      - "5555:5555"
-    environment:
-      - DATABASE_URL=${DATABASE_URL}
-    depends_on:
-      - db
-    volumes:
-      - ./apps/server:/app
-      - /app/node_modules
-    # --browser none is critical; containers don't have browsers to open
-    command: npx prisma studio --browser none --port 5555
-
+   build: ./apps/server
+   ports:
+    - "5555:5555"
+   environment:
+    - DATABASE_URL=${DATABASE_URL}
+   depends_on:
+    - db
+   volumes:
+    - ./apps/server:/app
+    - /app/node_modules
+   command: npx prisma studio --browser none --port 5555 --schema /app/studio.prisma
 volumes:
   pgdata:
