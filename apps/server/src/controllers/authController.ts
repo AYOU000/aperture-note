@@ -9,8 +9,8 @@ import {
   refreshAccessToken,
   Register,
 } from "../services/authService";
-import validateJWT from "@/middleware/validationJWT";
-import { extendRequest } from "@/types/extendRequest";
+import validateJWT from "../middleware/validationJWT";
+import { extendRequest } from "../types/extendRequest";
 
 const router = express.Router();
 

@@ -28,7 +28,10 @@ services:
     depends_on:
       - db
     volumes:
-      - ./apps/agent:/app  
+      - ./apps/agent:/app
+      - ./apps/server/prisma/schema.prisma:/app/schema.prisma
+    command: >
+      sh -c "prisma generate --schema=/app/schema.prisma --generator py && python main.py"
 
   # The Nervous System (Backend API)
   server:
