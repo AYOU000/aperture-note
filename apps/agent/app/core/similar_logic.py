@@ -11,9 +11,6 @@ async def find_similar_notes(userid: str, prompt: str):
 
     vector_str = f"[{','.join(map(str, query_vector))}]"
 
-    if not db.is_connected():
-        await db.connect()
-
     try:
         results = await db.query_raw(
         '''
@@ -36,5 +33,3 @@ async def find_similar_notes(userid: str, prompt: str):
     except Exception as e:
         print(f"❌ Similarity search failed: {e}")
         return []
-    finally:
-        await db.disconnect() 

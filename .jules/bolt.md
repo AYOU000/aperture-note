@@ -1,0 +1,3 @@
+## 2024-05-18 - [Prisma Connection Management Optimization]
+**Learning:** Re-initializing and explicitly connecting/disconnecting the Prisma client within utility functions (like `find_similar_notes`) defeats the purpose of connection pooling. It forces an expensive query engine restart on every single request, adding 100-300ms of latency per call, and potentially breaking concurrent requests by prematurely disconnecting the globally shared engine.
+**Action:** Always rely on the global Prisma instance managed by the application lifecycle (e.g., FastAPI `lifespan` in `main.py`) for connecting and disconnecting. Utility files should simply import the connected `db` instance from the central location rather than managing their own connection lifecycle.
