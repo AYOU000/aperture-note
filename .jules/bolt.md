@@ -1,0 +1,3 @@
+## 2024-05-13 - [Prisma Connection Pooling Bottleneck]
+**Learning:** Explicitly instantiating Prisma() and calling connect()/disconnect() in utility modules (like similar_logic.py and generation_logic.py) breaks global connection pooling and severely degrades performance, as new connections are spawned per request instead of reusing the pool managed by the FastAPI lifespan.
+**Action:** Always rely on the globally managed database connection pool (via lifespan context manager in main.py) and remove explicit connect/disconnect calls in individual route handlers or utility functions to ensure optimal performance.
