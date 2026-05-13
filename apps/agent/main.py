@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.generation import router as generation_router
 from app.api.embed import router as handle_embedding
 from app.core import note_vector
-from app.core.similar_logic import db as prisma_db
+from app.core.db import prisma_client as prisma_db
 from app.api.test import router as test_router
 
 
