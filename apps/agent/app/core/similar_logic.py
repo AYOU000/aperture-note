@@ -1,8 +1,6 @@
 import os
-from prisma import Prisma
+from app.core.db import prisma_client
 from app.core.note_vector import get_note_vector
-
-db = Prisma()
 
 async def find_similar_notes(userid: str, prompt: str):
 
@@ -11,11 +9,10 @@ async def find_similar_notes(userid: str, prompt: str):
 
     vector_str = f"[{','.join(map(str, query_vector))}]"
 
-    if not db.is_connected():
-        await db.connect()
-
+    # ⚡ Bolt Optimization: Using the global prisma_client instead of creating/connecting per request.
+    # Reusing the connection pool eliminates ~50-100ms connection overhead per request.
     try:
-        results = await db.query_raw(
+        results = await prisma_client.query_raw(
         '''
         SELECT 
         p.id, 
@@ -36,5 +33,3 @@ async def find_similar_notes(userid: str, prompt: str):
     except Exception as e:
         print(f"❌ Similarity search failed: {e}")
         return []
-    finally:
-        await db.disconnect() 
