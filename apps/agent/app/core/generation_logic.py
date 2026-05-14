@@ -8,8 +8,7 @@ from app.core.similar_logic import find_similar_notes
 import logging
 import traceback
 import openai
-from prisma import Prisma
-db = Prisma()
+from app.core.db import prisma_client
 
 client = AsyncOpenAI(
     api_key=os.getenv("GROQ_API_KEY"),
@@ -18,10 +17,9 @@ client = AsyncOpenAI(
 MODEL_ID = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
 
 async def get_project_tasks(userid: str, prompt: str):
-    if not db.is_connected():
-      await db.connect()
+    # ⚡ Bolt Optimization: Removed per-request db.connect().
+    # Relying on the global prisma_client pool managed in main.py.
     try:
-       
         result = await find_similar_notes(userid,prompt)
         response = await client.chat.completions.create(
             model=MODEL_ID,
