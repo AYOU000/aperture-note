@@ -1,19 +1,12 @@
 import os
-from prisma import Prisma
 from app.core.note_vector import get_note_vector
-
-db = Prisma()
-
+from app.db.db import prisma_db as db
 async def find_similar_notes(userid: str, prompt: str):
 
     vector_resp = await get_note_vector(prompt)
     query_vector = vector_resp["embedding"]
 
     vector_str = f"[{','.join(map(str, query_vector))}]"
-
-    if not db.is_connected():
-        await db.connect()
-
     try:
         results = await db.query_raw(
         '''
@@ -22,7 +15,9 @@ async def find_similar_notes(userid: str, prompt: str):
         p.title, 
         p.description AS summary,
         n.content AS note_content,
-        (SELECT STRING_AGG(t.title, ', ') FROM "Task" t WHERE t."projectId" = p.id) AS task_list,
+        (SELECT STRING_AGG(t.title || ' [' || t.status || ']', ', ') 
+        FROM "Task" t 
+        WHERE t."projectId" = p.id) AS task_list,
         1 - (n.embedding <=> $1::vector) AS similarity
         FROM "Note" n
         JOIN "Project" p ON n."projectId" = p.id
@@ -36,5 +31,3 @@ async def find_similar_notes(userid: str, prompt: str):
     except Exception as e:
         print(f"❌ Similarity search failed: {e}")
         return []
-    finally:
-        await db.disconnect() 

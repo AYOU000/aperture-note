@@ -1,5 +1,5 @@
 import os
-import httpx  # Use this instead of requests
+import httpx  
 from fastapi import HTTPException
 
 JINA_API_KEY = os.getenv("JINA_API_KEY")
