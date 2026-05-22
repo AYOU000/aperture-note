@@ -1,0 +1,3 @@
+## 2024-05-22 - Global Prisma Client Singleton for Connection Pooling
+**Learning:** Found a major architectural bottleneck where the FastAPI Python agent instantiated `Prisma()` locally and called `.connect()` and `.disconnect()` on every API request. This adds a substantial latency overhead (typically 100-300ms) by negotiating a fresh database connection per call and prevents connection pooling.
+**Action:** Implemented a global `prisma_client` singleton in `apps/agent/app/core/db.py` to be shared across all modules, and shifted the `.connect()` and `.disconnect()` lifecycle hooks into FastAPI's `@asynccontextmanager` `lifespan` in `main.py`. This ensures the connection pool is established once at startup and persists across requests.
