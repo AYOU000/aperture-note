@@ -1,0 +1,3 @@
+## 2026-05-26 - [Database Connection Pooling Fix]
+**Learning:** Initializing new database connections per request (e.g., `db = Prisma()`, `await db.connect()`) within route logic destroys connection pooling and severely degrades performance. In a Python application using Prisma, the `Prisma` client should be a single global instance managed by the application's lifespan/lifecycle rather than instantiated in core logic.
+**Action:** Always create a central database module (e.g., `db.py`) to hold the database client instance, manage its connection state at the application's entry point, and import that instance throughout the application.
