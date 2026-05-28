@@ -1,0 +1,3 @@
+## 2024-05-28 - [FastAPI Prisma Global Connection Pool]
+**Learning:** Found a major architectural bottleneck where the FastAPI Python agent was instantiating and connecting a new Prisma client inside every single API request (`similar_logic.py`). This was destroying performance by preventing connection pooling and adding full connection overhead to every request.
+**Action:** Always verify database connection management in Python backend services. Ensure a single, global Prisma (or equivalent ORM) instance is created and managed within the application's lifespan events (like `main.py` lifespan) rather than per-request logic.
