@@ -1,0 +1,3 @@
+## 2024-05-29 - Prisma DB Connection Pooling Overhead in FastAPI
+**Learning:** Re-instantiating `Prisma()` and calling `connect()`/`disconnect()` within individual route handlers or core functions destroys connection pooling. In the Python agent, this resulted in an additional ~50-100ms TCP/TLS overhead per query. We also found that `skip_similarity` parameter was silently dropped due to not existing on the `UserPrompt` model in the Python agent.
+**Action:** Use a global singleton `Prisma` instance defined in `app/core/db.py` and manage the lifecycle in the FastAPI application `lifespan`. Avoid managing connections within endpoint logic. Always verify Pydantic models when trying to use backend-supplied flags.
