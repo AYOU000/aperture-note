@@ -1,0 +1,3 @@
+## 2024-05-18 - [Bypass vector search for new users]
+**Learning:** The `checkUserHasProjects` function in `apps/server/src/services/pythonClient.ts` returns `true` when a user has 0 projects. This inverse logic acts as a `skip_similarity` flag, which is essential to skip the expensive Jina AI embedding generation and pgvector similarity search when the user has no existing notes to query against.
+**Action:** Always ensure that downstream services (like the FastAPI agent) correctly accept and act on boolean flags passed from upstream orchestration to avoid executing unnecessary network and database operations on "cold start" or first-time user paths.
