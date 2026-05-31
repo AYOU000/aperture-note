@@ -1,0 +1,3 @@
+## 2024-06-01 - Skipping Vector Similarity Search for New Users
+**Learning:** The system was unconditionally calling the external Jina Embedding API and running a Postgres vector similarity query (`find_similar_notes`) during AI project generation, even when a user had 0 existing projects/notes. The Node.js backend was already sending a `skip_similarity` flag, but the Python agent was ignoring it.
+**Action:** Updated the Python agent's `UserPrompt` model to accept the `skip_similarity` parameter and bypassed the `find_similar_notes` call in `get_project_tasks` when the flag is true. This saves external API latency and DB load on the critical path for new users.
