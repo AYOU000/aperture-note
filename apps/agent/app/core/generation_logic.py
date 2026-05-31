@@ -17,12 +17,15 @@ client = AsyncOpenAI(
 )
 MODEL_ID = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
 
-async def get_project_tasks(userid: str, prompt: str):
+async def get_project_tasks(userid: str, prompt: str, skip_similarity: bool = False):
     if not db.is_connected():
       await db.connect()
     try:
-       
-        result = await find_similar_notes(userid,prompt)
+        result = None
+        # ⚡ Bolt: skip expensive embedding/similarity check if user has no projects
+        if not skip_similarity:
+            result = await find_similar_notes(userid, prompt)
+
         response = await client.chat.completions.create(
             model=MODEL_ID,
             messages=[
