@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.generation import router as generation_router
 from app.api.embed import router as handle_embedding
 from app.core import note_vector
-from app.core.similar_logic import db as prisma_db
+from app.core.db import prisma
 from app.api.test import router as test_router
 
 
@@ -24,10 +24,10 @@ if not SERVER_URL:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await prisma_db.connect()
+    await prisma.connect()
     app.state.http_client = httpx.AsyncClient(timeout=httpx.Timeout(60.0))
     yield
-    await prisma_db.disconnect()
+    await prisma.disconnect()
     await app.state.http_client.aclose()
     await note_vector.client.aclose()
 
