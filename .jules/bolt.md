@@ -1,0 +1,3 @@
+## 2024-05-24 - Database Connection Bottleneck in Utility Modules
+**Learning:** Utility modules in the FastAPI agent (like `similar_logic.py` and `generation_logic.py`) were instantiating separate Prisma clients and managing database connections per-request (`await db.connect()` / `await db.disconnect()`). This bypassed any connection pooling benefits, leading to significant latency and database connection bottlenecks.
+**Action:** Always implement a centralized global database connection pool (`db.py`) in FastAPI applications. Manage the connection lifecycle via the FastAPI application's `lifespan` context manager, ensuring all utility modules import and reuse the single connected instance rather than creating their own.
