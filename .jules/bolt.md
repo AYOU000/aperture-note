@@ -1,0 +1,3 @@
+## 2024-06-25 - Missing Indexes on Foreign Keys
+**Learning:** Found that Prisma schema lacks explicit indexes on foreign keys (e.g., `userId` in `Project`, `projectId` in `Task` and `Note`), presenting a potential database performance bottleneck. Prisma does not automatically generate indexes for relation fields by default on PostgreSQL.
+**Action:** Added `@@index` annotations to foreign key fields in Prisma models to optimize read queries mapping to foreign keys. Will be a standard check moving forward to ensure all new foreign keys explicitly define indexes unless there is an intentional reason not to.
