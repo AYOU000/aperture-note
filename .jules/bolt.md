@@ -1,0 +1,3 @@
+## 2024-06-11 - Add database indexes on foreign key relations in Prisma
+**Learning:** Prisma does not automatically generate database indexes for relation fields on PostgreSQL. Without explicit `@@index` annotations, queries that look up related records (like finding all projects for a user) or perform cascading deletes will result in sequential table scans, creating a significant performance bottleneck as the tables grow.
+**Action:** Always explicitly define indexes (e.g., `@@index([userId])`) on foreign key fields in Prisma schemas when using PostgreSQL to ensure fast lookups.
