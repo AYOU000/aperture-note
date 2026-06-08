@@ -1,0 +1,33 @@
+--- apps/server/prisma/schema.prisma
++++ apps/server/prisma/schema.prisma
+@@ -34,6 +34,7 @@
+   revoked Boolean  @default(false)
+   createdAt DateTime @default(now())
+
++  // ⚡ Bolt Performance Optimization: Explicitly adding an index to the foreign key prevents O(N) sequential table scans when querying refresh tokens by user. Expected impact: O(log N) lookup time.
+   @@index([userId])
+ }
+
+@@ -48,6 +49,7 @@
+   createdAt   DateTime @default(now())
+   updatedAt   DateTime @updatedAt
+
++  // ⚡ Bolt Performance Optimization: Explicitly adding an index to the foreign key prevents O(N) sequential table scans when fetching projects for a user. Expected impact: O(log N) lookup time.
+   @@index([userId])
+ }
+
+@@ -75,6 +77,7 @@
+   createdAt   DateTime   @default(now())
+   updatedAt   DateTime   @updatedAt
+
++  // ⚡ Bolt Performance Optimization: Explicitly adding an index to the foreign key prevents O(N) sequential table scans when loading tasks for a project. Expected impact: O(log N) lookup time.
+   @@index([projectId])
+ }
+
+@@ -87,5 +90,6 @@
+   createdAt DateTime @default(now())
+   updatedAt DateTime @updatedAt
+
++  // ⚡ Bolt Performance Optimization: Explicitly adding an index to the foreign key prevents O(N) sequential table scans when fetching notes for a project. Expected impact: O(log N) lookup time.
+   @@index([projectId])
+ }
