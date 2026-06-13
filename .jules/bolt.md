@@ -1,0 +1,3 @@
+## 2024-05-18 - Prisma & PostgreSQL Foreign Key Indexing
+**Learning:** PostgreSQL does NOT automatically create indexes on foreign key columns, and Prisma simply translates relations into foreign keys without adding indexes. In a growing database, looking up child records (like all `Task`s for a `Project`, or all `Project`s for a `User`) defaults to an O(N) sequential scan on the entire child table.
+**Action:** Always explicitly define `@@index([foreignKeyId])` in the `schema.prisma` file for relation fields to ensure O(1) index lookups and prevent major performance bottlenecks as table sizes increase.
