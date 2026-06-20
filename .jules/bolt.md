@@ -1,0 +1,3 @@
+## 2024-05-18 - Missing Foreign Key Indexes on Prisma PostgreSQL Models
+**Learning:** Prisma does not automatically generate indexes for relation fields (foreign keys) when using the PostgreSQL provider. This differs from some other ORMs and databases. Missing these indexes leads to sequential table scans during joins and lookups, which creates a significant backend performance bottleneck as data scales.
+**Action:** Always explicitly define indexes (e.g., `@@index([userId])`) on foreign key fields in the Prisma schema (`schema.prisma`) for any models referencing other models when using PostgreSQL.
