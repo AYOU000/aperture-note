@@ -1,0 +1,3 @@
+## 2024-05-18 - Missing Foreign Key Indexes in Prisma on PostgreSQL
+**Learning:** Prisma on PostgreSQL does not automatically create database indexes for foreign key relation fields. This can cause severe performance bottlenecks due to sequential table scans when querying child records by their parent IDs.
+**Action:** Always explicitly define `@@index([foreignKeyField])` on models with `@relation` fields when using PostgreSQL.
