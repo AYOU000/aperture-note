@@ -33,6 +33,10 @@ model RefreshToken {
   expiresAt DateTime  
   revoked Boolean  @default(false)
   createdAt DateTime @default(now())
+
+  // Optimize performance by explicitly defining indexes for relation fields
+  // as Prisma on PostgreSQL doesn't generate them automatically, preventing sequential scans.
+  @@index([userId])
 }
 
 model Project {
@@ -45,6 +49,10 @@ model Project {
   notes       Note[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  // Optimize performance by explicitly defining indexes for relation fields
+  // as Prisma on PostgreSQL doesn't generate them automatically, preventing sequential scans.
+  @@index([userId])
 }
 
 enum TaskStatus {
@@ -70,6 +78,10 @@ model Task {
   project     Project    @relation(fields: [projectId], references: [id])
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
+
+  // Optimize performance by explicitly defining indexes for relation fields
+  // as Prisma on PostgreSQL doesn't generate them automatically, preventing sequential scans.
+  @@index([projectId])
 }
 
 model Note {
@@ -80,4 +92,8 @@ model Note {
   project   Project  @relation(fields: [projectId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  // Optimize performance by explicitly defining indexes for relation fields
+  // as Prisma on PostgreSQL doesn't generate them automatically, preventing sequential scans.
+  @@index([projectId])
 }
