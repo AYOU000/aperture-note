@@ -1,0 +1,3 @@
+## 2024-07-06 - [Prisma Foreign Key Indexes]
+**Learning:** Prisma does not automatically generate indexes for relation fields (foreign keys) when using PostgreSQL. This can cause severe performance bottlenecks during nested queries or relation traversals, as the database is forced to do sequential scans on the related tables.
+**Action:** Always explicitly define `@@index([foreignKeyField])` on relation fields in `schema.prisma` to prevent performance issues and ensure fast lookups, especially for large datasets.
