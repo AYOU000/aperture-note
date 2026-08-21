@@ -1,0 +1,3 @@
+## 2024-08-21 - [PostgreSQL Prisma Foreign Key Indexing Bottleneck]
+**Learning:** [Prisma does not automatically generate database indexes for foreign key relations (e.g., `@relation(fields: [userId], references: [id])`) when using PostgreSQL. This causes a major performance bottleneck, as fetching related data results in full sequential table scans for tables like Projects, Tasks, and Notes.]
+**Action:** [Always explicitly add indexing directives like `@@index([foreignKeyId])` to models with relations in Prisma schema when using PostgreSQL, to maintain fast query performance and prevent N+1 and related fetch bottlenecks.]
