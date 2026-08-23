@@ -1,0 +1,3 @@
+## 2026-08-23 - Add explicit database indexes for foreign keys in Prisma Schema
+**Learning:** Prisma does not automatically generate indexes for relation fields on PostgreSQL. Without explicit indexes (`@@index([fieldId])`), queries relying on these foreign keys can result in sequential table scans, becoming major bottlenecks as tables grow.
+**Action:** Always add explicit indexes to foreign key fields when defining relations in `schema.prisma` for PostgreSQL to prevent N+1 scanning issues.
