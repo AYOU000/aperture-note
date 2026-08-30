@@ -1,0 +1,3 @@
+## 2026-08-30 - Prisma PostgreSQL Foreign Key Indexes
+**Learning:** Prisma does not automatically generate database indexes for relation fields (foreign keys) when using PostgreSQL. This can cause severe performance bottlenecks due to sequential table scans when querying relations, particularly during token validation (`RefreshToken.userId`) or fetching nested resources (`Project.userId`, `Task.projectId`, `Note.projectId`).
+**Action:** When adding foreign keys to the Prisma schema, always explicitly define indexes using `@@index([foreignKeyField])` to prevent sequential scans and ensure efficient relational queries.
