@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/instrument-sans';
+
+@theme {
+  --color-paper: #eceef2;
+  --color-surface: #ffffff;
+  --color-ink: #1a1f2e;
+  --color-muted: #545c70;
+  --color-line: #d3d8e2;
+  --color-cobalt: #2c43c8;
+  --color-cobalt-deep: #2032a0;
+  --color-high: #b42335;
+  --color-medium: #8a5700;
+  --color-low: #3a664d;
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+  }
+  button, summary, select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-cobalt text-white hover:bg-cobalt-deep;
+  }
+  .btn-quiet {
+    @apply text-muted hover:bg-ink/5 hover:text-ink;
+  }
+  .btn-outline {
+    @apply border border-line bg-surface hover:border-ink/40;
+  }
+  .field {
+    @apply w-full rounded-md border border-line bg-surface px-3 py-2 text-base placeholder:text-muted/70 focus:border-cobalt;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium;
+  }
+  .error {
+    @apply rounded-md border border-high/30 bg-high/5 px-3 py-2 text-sm text-high;
+  }
+  dialog.sheet {
+    @apply m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl bg-surface p-6 text-ink shadow-2xl backdrop:bg-ink/40;
+  }
+}
+
+.iris-spin {
+  transform-origin: center;
+  animation: iris-spin 2.4s linear infinite;
+}
+@keyframes iris-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iris-spin { animation: none; }
+}

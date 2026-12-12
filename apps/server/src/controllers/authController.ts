@@ -27,7 +27,7 @@ router.post(
           secure: process.env.NODE_ENV === "production",
           sameSite: "strict",
           maxAge: 7 * 24 * 60 * 60 * 1000,
-          path: "/auth",
+          path: "/",
         });
       }
       return response.status(statusCode).json(data);
@@ -50,13 +50,13 @@ router.post(
           secure: process.env.NODE_ENV === "production",
           sameSite: "strict",
           maxAge: 7 * 24 * 60 * 60 * 1000,
-          path: "/auth",
+          path: "/",
         });
       }
 
       return response.status(statusCode).json(data);
     } catch (err) {
-      console.error("Error registering user:", err);
+      console.error("Error logging in:", err);
       return response.status(500).json({ error: "Internal server error" });
     }
   },
@@ -69,7 +69,7 @@ router.post("/logout", async (request, response) => {
       await logoutUser(token);
     }
     response.clearCookie("refreshToken", {
-      path: "/auth",
+      path: "/",
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
@@ -108,7 +108,7 @@ router.post("/refresh", async (req, res) => {
     return res.status(200).json({ accessToken });
   } catch (error: any) {
     console.error("Refresh error:", error.message);
-    res.clearCookie("refreshToken", { path: "/auth" });
+    res.clearCookie("refreshToken", { path: "/" });
     return res
       .status(401)
       .json({ error: "Session expired. Please log in again." });

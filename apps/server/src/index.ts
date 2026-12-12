@@ -8,6 +8,7 @@ import cookieParser from "cookie-parser";
 import pythonControllers from "./controllers/pythonControllers";
 import { checkAgentStatus } from "./services/pythonClient";
 import projectController from "./controllers/projectController";
+import taskController from "./controllers/taskController";
 dotenv.config();
 const app = express();
 
@@ -41,9 +42,9 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/auth", authController);
-app.use("/genrate", pythonControllers);
+app.use("/generate", pythonControllers);
 app.use("/projects", projectController);
-
+app.use("/tasks", taskController);
 
 app.use(
   (

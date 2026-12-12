@@ -44,7 +44,8 @@ app.add_middleware(
 
 app.include_router(generation_router, prefix="/ai", tags=["Agent Logic"])
 app.include_router(handle_embedding, prefix="/embed", tags=["Embedding Logic"])
-app.include_router(test_router, prefix="/test", tags=["Testing"])
+if DEBUG:  # unauthenticated: returns any user's notes by id
+    app.include_router(test_router, prefix="/test", tags=["Testing"])
 
 
 @app.get("/health")
@@ -66,7 +67,7 @@ async def health_check():
             return {
                 "status": "healthy",
                 "llm": "connected",
-                "model": "llama-3.3-70b-versatile",
+                "model": os.getenv("LLM_MODEL", "openai/gpt-oss-120b"),
             }
 
         return Response(
@@ -88,4 +89,4 @@ if __name__ == "__main__":
         port=AGENT_PORT,
         reload=DEBUG,
         log_level="debug" if DEBUG else "info",
-    )
+    )

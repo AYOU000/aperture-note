@@ -13,7 +13,7 @@ client = AsyncOpenAI(
     api_key=os.getenv("GROQ_API_KEY"),
     base_url="https://api.groq.com/openai/v1"
 )
-MODEL_ID = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
+MODEL_ID = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
 
 async def get_project_tasks(userid: str, prompt: str, skip_similarity: bool):
     try: 
@@ -28,9 +28,8 @@ async def get_project_tasks(userid: str, prompt: str, skip_similarity: bool):
                 # Distill the memory into a token-efficient string
                 if past_projects:
                     context_string = "\n### RELATED PAST PROJECTS FROM YOUR SECOND BRAIN:\n"
-                    raw_similarity = proj.get('similarity', 0)
-                    match_percentage = f"{raw_similarity * 100:.1f}%"
                     for proj in past_projects:
+                        match_percentage = f"{proj.get('similarity', 0) * 100:.1f}%"
                         context_string += f"- **Project**: {proj.get('title')} ({match_percentage} Match)\n"
                         context_string += f"  - **Context**: {proj.get('note_content')}\n"
                         context_string += f"  - **Completed Tasks**: {proj.get('task_list') if proj.get('task_list') else 'None'}\n\n"
@@ -54,7 +53,9 @@ async def get_project_tasks(userid: str, prompt: str, skip_similarity: bool):
             ],
             response_format={"type": "json_object"},  
             temperature=0.3,  
-            max_tokens=1024,
+            max_tokens=4096,
+            # gpt-oss models spend output tokens on reasoning first; keep that short.
+            **({"reasoning_effort": "low"} if "gpt-oss" in MODEL_ID else {}),
         )
 
         content = response.choices[0].message.content
@@ -81,4 +82,4 @@ async def get_project_tasks(userid: str, prompt: str, skip_similarity: bool):
         raise HTTPException(status_code=500, detail=str(e))
     except Exception as e:
         logging.error(f"Unexpected error in get_project_tasks: {traceback.format_exc()}")
-        raise HTTPException(status_code=500, detail=f"AI Agent Internal Error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"AI Agent Internal Error: {str(e)}")

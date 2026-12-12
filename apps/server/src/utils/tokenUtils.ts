@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import jwt from "jsonwebtoken";
 export interface TokenPayload {
   id: string;
@@ -14,5 +15,5 @@ export const generateRefreshToken = (data: TokenPayload) => {
   if (!secret) {
     throw new Error("REFRESH_SECRET is not defined in environment variables");
   }
-  return jwt.sign(data, secret, { expiresIn: "7d" });
+  return jwt.sign(data, secret, { expiresIn: "7d", jwtid: randomUUID() });
 };

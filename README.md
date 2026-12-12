@@ -8,9 +8,9 @@ By utilizing **Retrieval-Augmented Generation (RAG)**, the system maintains a "s
 
 The project is built on a modern, scalable stack designed for language-specific optimization:
 
-* **Frontend Interface**: React.js 19 (TypeScript), Tailwind CSS 4, dnd-kit for drag-and-drop, and Material UI.
+* **Frontend Interface**: React.js 19 (TypeScript), Tailwind CSS 4, and dnd-kit for drag-and-drop.
 * **Orchestration Backend**: Node.js (TypeScript), Express 5, JWT for authentication, and Prisma ORM 7.
-* **AI Microservice**: Python 3.11+, FastAPI, Pydantic for strict JSON schema enforcement, and OpenAI/Gemini integration.
+* **AI Microservice**: Python 3.11+, FastAPI, Pydantic for strict JSON schema enforcement, and Groq (LLM) and Jina (embeddings) integration.
 * **Persistent Storage**: PostgreSQL with the **pgvector** extension for geometric similarity search.
 * **DevOps**: Fully containerized using Docker and Docker Compose.
 
@@ -33,15 +33,13 @@ This project follows a 4-phase implementation roadmap to build a fully autonomou
 * **Containerization**: Fully containerized the development environment using Docker and Docker Compose, including a dedicated database viewer (Prisma Studio).
 * **Strict AI Validation (Phase 2)**: Integrated Pydantic models to enforce JSON schemas on AI outputs, ensuring database stability and preventing text-format crashes.
 * **Autonomous Task Generation**: Successfully implemented the logic for the AI to transform high-level project goals into actionable, structured tasks.
+* **Semantic Memory (Phase 3)**: 1024-dimensional note embeddings, with related past projects injected back into the AI context window for decision support.
+* **Web App (Phase 4)**: Sign up and sign in, AI roadmap generation, a drag-and-drop Kanban board, task editing, and project notes.
 
-### 🟡 In Progress / Future Work
-* **Semantic Memory (Phase 3)**:
-    * Implementing long-term memory via 1024-dimensional vector embeddings for user notes to allow for "semantic memory".
-    * Finalizing "Context Injection" to feed retrieved data back into the AI context window for decision support.
-* **User Experience (Phase 4)**:
-    * Developing the Kanban UI for intuitive drag-and-drop task management using `dnd-kit`.
-    * Refining frontend state management to handle complex project transitions and real-time updates.
-* **Production Readiness**: Preparing the multi-tier architecture for cloud deployment on platforms like Vercel and Railway.
+### 🟡 Future Work
+* Database migrations (the schema is currently applied with `prisma db push`).
+* Automated tests.
+* **Production Readiness**: Preparing the services for cloud deployment (the Compose file runs them in development mode).
 
 ## 📂 Repository Structure
 
@@ -60,14 +58,24 @@ aperture-note/
 
 ### Prerequisites
 * Docker and Docker Compose
-* API Keys for Gemini, Groq, or OpenAI
+* API keys for Groq and Jina
 
 ### Installation
 1.  Clone the repository.
-2.  Create a `.env` file in the root directory with the necessary credentials (refer to `docker-compose.yml` for required keys).
+2.  Copy `.env.example` to `.env` and fill in the secrets and API keys (Groq and Jina).
 3.  Launch the environment:
     ```bash
-    docker-compose up --build
+    docker compose up --build
     ```
+4.  Open the app at **http://localhost:3000**.
 
-The system will automatically synchronize the database schema and start all services, including **Prisma Studio** on port `5555` for real-time data inspection.
+The database schema is applied automatically when the server starts. **Prisma Studio** runs on port `5555` for data inspection.
+
+### Frontend development
+With the other services running:
+```bash
+cd apps/web
+npm install
+npm run dev
+```
+Vite serves the app on http://localhost:5173 and forwards `/api` to the server on port 3001.

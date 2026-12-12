@@ -1,6 +1,6 @@
 import { prisma } from "../lib/prisma";
 import { api } from "../utils/apiCall";
-import { creatProject, SaveEmbedNote, saveGeneratedRoadmap } from "./projectServices";
+import { createProject, SaveEmbedNote } from "./projectServices";
 
 export const checkAgentStatus = async () => {
   try {
@@ -20,46 +20,36 @@ export const ask_ai = async ({ userId, userPrompt }: ask_ai_parms) => {
   if (!userId || !userPrompt.trim()) {
     return { data: { message: "Please enter your goal" }, statusCode: 400 };
   }
-  const hasProject = await checkUserHasProjects({ userId });
+  const isFirstProject = await hasNoProjects({ userId });
   try {
     const response = await api.post("/ai/generate", {
       userid: userId,
       prompt: userPrompt,
-      skip_similarity: hasProject,
+      skip_similarity: isFirstProject,
     });
     const projectData = response.data;
-    const project = await creatProject({
-      userId: userId,
+    const project = await createProject({
+      userId,
       title: projectData.project.main_goal,
       description: projectData.project.summary,
+      tasks: projectData.project.tasks,
     });
-    await Promise.all([
-      saveGeneratedRoadmap({
-        projectId: project.id,
-        tasks: projectData.project.tasks,
-      }),
-      SaveEmbedNote({
-        projectId: project.id,
-        note: projectData.note,
-      })
-    ]);
-    return {
-      data: project,
-      statusCode: response.status,
-    };
+    // The roadmap is already saved; a failed memory note should not fail the request.
+    try {
+      await SaveEmbedNote({ projectId: project.id, note: projectData.note });
+    } catch {
+      console.warn(`Project ${project.id} saved without a memory note.`);
+    }
+    return { data: project, statusCode: 201 };
   } catch (error: any) {
-    const status = error.response?.status || 500;
-    const message = error.response?.data?.message || "failed to generate";
-
+    console.error("Generation failed:", error.response?.data ?? error.message);
     return {
-      data: { message },
-      statusCode: status,
+      data: { message: "Could not generate a roadmap. Check that the AI service is running, then try again." },
+      statusCode: 502,
     };
   }
 };
-export const  checkUserHasProjects = async({ userId }: { userId: string }): Promise<boolean> =>{
-  const count = await prisma.project.count({
-    where: { userId },
-  });
-  return count === 0; 
-}
+const hasNoProjects = async ({ userId }: { userId: string }): Promise<boolean> => {
+  const count = await prisma.project.count({ where: { userId } });
+  return count === 0;
+};
