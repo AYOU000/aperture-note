@@ -4,6 +4,8 @@ ApertureNote is an advanced, multi-tier AI application designed to revolutionize
 
 By utilizing **Retrieval-Augmented Generation (RAG)**, the system maintains a "semantic memory" of user notes, allowing for context-aware decision support and autonomous task generation.
 
+![ApertureNote project board: an AI-generated roadmap with To do, In progress and Done columns](docs/board.png)
+
 ## 🚀 Technical Infrastructure
 
 The project is built on a modern, scalable stack designed for language-specific optimization:
